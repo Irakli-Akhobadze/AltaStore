@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ka" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>კატეგორიის რედაქტირება | AltaStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=20261130)}">
+</head>
+<body class="admin-body">
+    <main class="admin-editor">
+        <h1>კატეგორიის რედაქტირება</h1>
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+        <form method="post" th:action="@{/admin/categories/{id}/edit(id=${category.categoryId})}">
+            <input type="hidden" name="adminToken" th:value="${session.adminToken}">
+            <label for="name">კატეგორიის სახელი</label>
+            <input id="name" name="name" maxlength="100" required th:value="${category.categoryName}">
+            <label for="parentId">მშობელი კატეგორია</label>
+            <select id="parentId" name="parentId">
+                <option value="">მთავარი კატეგორია</option>
+                <option th:each="p : ${parents}" th:value="${p.categoryId}"
+                        th:text="${p.categoryName + ' (#' + p.categoryId + ')'}"
+                        th:selected="${category.parentCategory != null and category.parentCategory.categoryId == p.categoryId}">
+                </option>
+            </select>
+            <button class="primary-button" type="submit">შენახვა</button>
+        </form>
+        <a class="admin-back" th:href="@{/admin}">← უკან დაბრუნება</a>
+    </main>
+</body>
+</html>

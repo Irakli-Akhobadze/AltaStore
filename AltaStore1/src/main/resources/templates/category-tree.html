@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<ul th:fragment="tree(nodes)" class="category-tree">
+    <li th:each="node : ${nodes}">
+        <a th:href="@{/(categoryId=${node.id()},search=${search})}" th:text="${node.name()}" th:classappend="${node.id() == categoryId} ? 'selected-category' : ''">
+</a>
+        <div th:if="${!node.children().isEmpty()}" th:insert="~{category-tree :: tree(${node.children()})}">
+</div>
+    </li>
+</ul>
+<th:block th:fragment="options(nodes, prefix)">
+    <th:block th:each="node : ${nodes}">
+        <option th:value="${node.id()}" th:text="${prefix + node.name()}" th:selected="${node.id() == categoryId}"></option>
+        <th:block th:if="${!node.children().isEmpty()}">
+            <th:block th:replace="~{category-tree :: options(${node.children()}, ${prefix + '— '})}"></th:block>
+        </th:block>
+    </th:block>
+</th:block>
+</body></html>

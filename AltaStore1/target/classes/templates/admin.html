@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ka" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width, initial-scale=1" name="viewport"/>
+        <title>
+            Admin | AltaStore
+        </title>
+        <link rel="stylesheet" th:href="@{/css/style.css(v=20261130)}"/>
+    </head>
+    <body class="admin-body">
+        <header class="topbar">
+            <a class="logo" th:href="@{/admin}">
+                ALTA
+                <span>
+                    ADMIN
+                </span>
+            </a>
+            <nav>
+                <form method="post" th:action="@{/admin/logout}">
+                    <input type="hidden" name="adminToken" th:value="${session.adminToken}">
+                    <button class="remove-button" type="submit">გასვლა</button>
+                </form>
+                <a th:href="@{/}">
+                    მაღაზია
+                </a>
+            </nav>
+        </header>
+        <main class="container admin-dashboard">
+            <h1>
+                ადმინისტრატორის პანელი
+            </h1>
+            <p class="success" th:if="${success}" th:text="${success}">
+</p>
+            <p class="error" th:if="${error}" th:text="${error}">
+            </p>
+            <section class="admin-panel">
+                <h2>
+                    კატეგორიის დამატება
+                </h2>
+                <form method="post" th:action="@{/admin/categories}">
+                    <input type="hidden" name="adminToken" th:value="${session.adminToken}">
+                    <input maxlength="100" name="name" placeholder="სახელი" required=""/>
+                    <select aria-label="მშობელი კატეგორია" name="parentId">
+                        <option value="">
+                            მთავარი კატეგორია
+                        </option>
+                        <option th:each="c : ${categories}" th:text="${c.categoryName + ' (#' + c.categoryId + ')'}" th:value="${c.categoryId}">
+                        </option>
+                    </select>
+                    <button type="submit" class="primary-button">
+                        დამატება
+                    </button>
+                </form>
+            </section>
+            <section class="admin-panel category-management">
+                <h2>კატეგორიების მართვა</h2>
+                <p th:if="${categories.isEmpty()}">კატეგორიები ჯერ არ არის დამატებული.</p>
+                <div class="category-admin-row" th:each="c : ${categories}">
+                    <div>
+                        <strong th:text="${c.categoryName}"></strong>
+                        <p class="category-label" th:text="${c.parentCategory == null ? 'მთავარი კატეგორია' : c.parentCategory.categoryName}"></p>
+                    </div>
+                    <a class="category-edit" th:href="@{/admin/categories/{id}/edit(id=${c.categoryId})}">რედაქტირება</a>
+                    <form method="post" th:action="@{/admin/categories/{id}/delete(id=${c.categoryId})}"
+                          onsubmit="return confirm('ნამდვილად გსურთ კატეგორიის წაშლა?');">
+                        <input type="hidden" name="adminToken" th:value="${session.adminToken}">
+                        <button class="remove-button" type="submit">წაშლა</button>
+                    </form>
+                </div>
+            </section>
+            <section class="admin-heading">
+                <h2>
+                    პროდუქტები
+                </h2>
+                <a class="primary-button admin-action" th:href="@{/admin/products/new}">
+                    + ახალი პროდუქტი
+                </a>
+            </section>
+            <p class="empty" th:if="${products.isEmpty()}">
+                პროდუქტები ჯერ არ არის დამატებული.
+            </p>
+            <div class="cart-row admin-product-row" th:each="p : ${products}">
+                <img alt="" class="admin-thumb" onerror="this.style.visibility='hidden'" th:src="@{/product-image/{id}(id=${p.productId})}"/>
+                <div>
+                    <h3 th:text="${p.productName}">
+                    </h3>
+                    <p th:text="${p.currentPrice + ' USD | მარაგი: ' + p.stockQuantity}">
+                    </p>
+                </div>
+                <a th:href="@{/admin/products/{id}/edit(id=${p.productId})}">
+                    რედაქტირება
+                </a>
+                <form method="post" th:action="@{/admin/products/{id}/delete(id=${p.productId})}">
+                    <input type="hidden" name="adminToken" th:value="${session.adminToken}">
+                    <button class="remove-button">
+                        წაშლა
+                    </button>
+                </form>
+            </div>
+            <nav class="pagination" th:if="${totalPages > 1}">
+        <a th:each="n : ${#numbers.sequence(1,totalPages)}"
+           th:href="@{/admin(page=${n})}" th:text="${n}"
+           th:classappend="${n == page ? ' selected' : ''}">
+</a>
+    </nav>
+</main>
+    </body>
+</html>

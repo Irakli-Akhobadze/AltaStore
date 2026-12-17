@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ka" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${product.productName}"></title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="logo" th:href="@{/}">ALTA<span>STORE</span>
+</a>
+        <nav>
+<a th:href="@{/cart}">კალათა</a>
+</nav>
+    </header>
+    <main class="container">
+        <a th:href="@{/}">← ყველა პროდუქტი</a>
+        <article class="details-card">
+            <div class="details-image">
+                <img th:src="@{/product-image/{id}(id=${product.productId})}" alt="პროდუქტი">
+            </div>
+            <div class="details-info">
+                <p class="category-label" th:text="${product.category != null ? product.category.categoryName : 'კატეგორიის გარეშე'}">
+</p>
+                <h1 th:text="${product.productName}">
+</h1>
+                <p class="muted" th:text="${product.brand != null ? product.brand.brandName : ''}">
+</p>
+                <p class="price" th:text="${product.currentPrice} + ' USD'">
+</p>
+                <p th:text="'მარაგი: ' + ${product.stockQuantity}">
+</p>
+                <form method="post" th:action="@{/cart/add/{id}(id=${product.productId})}">
+                    <button class="primary-button" type="submit" th:disabled="${product.stockQuantity == null or product.stockQuantity <= 0}">კალათაში დამატება</button>
+                </form>
+                <h2>აღწერა</h2>
+                <p class="description" th:text="${product.description}">
+</p>
+            </div>
+        </article>
+    </main>
+<link rel="stylesheet" th:href="@{/css/alta-ai.css}" href="/css/alta-ai.css">
+<script th:src="@{/js/alta-ai.js}" src="/js/alta-ai.js" defer></script>
+</body>
+</html>

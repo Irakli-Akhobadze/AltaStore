@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ka" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AltaStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=20261129)}">
+</head>
+<body>
+<header class="topbar">
+    <a class="logo" th:href="@{/}">ALTA<span>STORE</span>
+</a>
+    <form class="search" method="get" th:action="@{/}">
+        <input type="text" name="search" placeholder="მოძებნე პროდუქტი..." th:value="${search}">
+        <button type="submit">ძებნა</button>
+        <select class="header-category" style="background:#172b4d;color:white;border:0;border-radius:10px;padding:12px 18px;font-weight:700;min-width:175px;cursor:pointer;" id="categoryId" name="categoryId" aria-label="კატეგორიები" onchange="this.form.submit()">
+            <option value="">ყველა კატეგორია</option>
+            <option th:each="category : ${categories}"
+                    th:value="${category.id()}"
+                    th:text="${category.name()}"
+                    th:selected="${category.id() == categoryId}">
+            </option>
+        </select>
+    </form>
+    <nav>
+        <a th:href="@{/cart}">კალათა</a>
+        <a th:if="${session.userId == null}" th:href="@{/login}">შესვლა</a>
+        <span th:if="${session.userId != null}" th:text="${session.userName}">
+</span>
+        <form th:if="${session.userId != null}" method="post" th:action="@{/logout}">
+            <button class="link-button" type="submit">გასვლა</button>
+        </form>
+    </nav>
+</header>
+<main class="container">
+    <section class="hero">
+        <div>
+            <p class="eyebrow">ტექნოლოგიები შენს ხელში</p>
+            <h1>აღმოაჩინე შენი<br>ახალი ტექნიკა</h1>
+            <p>შეარჩიე სასურველი პროდუქტი მარტივად.</p>
+        </div>
+        <div class="hero-mark">ALTA</div>
+    </section>
+    <section class="layout">
+        <div class="products-area">
+            <h2>პროდუქტები</h2>
+            <div class="products" th:if="${!products.isEmpty()}">
+                <article class="product-card" th:each="product : ${products}">
+                    <a class="product-image" th:href="@{/products/{id}(id=${product.productId})}">
+                        <img th:src="@{/product-image/{id}(id=${product.productId})}" alt="პროდუქტი" onerror="this.style.display='none'">
+                    </a>
+                    <h3>
+<a th:href="@{/products/{id}(id=${product.productId})}" th:text="${product.productName}">
+</a>
+</h3>
+                    <p class="category-label" th:text="${product.category != null ? product.category.categoryName : 'კატეგორიის გარეშე'}">
+</p>
+                    <p class="muted" th:text="${product.brand != null ? product.brand.brandName : 'ბრენდი'}">
+</p>
+                    <p class="price" th:text="${#numbers.formatDecimal(product.currentPrice, 1, 2)} + ' USD'">
+</p>
+                    <p class="stock" th:text="'მარაგი: ' + ${product.stockQuantity}">
+</p>
+                    <form method="post" th:action="@{/cart/add/{id}(id=${product.productId})}">
+                        <button class="primary-button" type="submit" th:disabled="${product.stockQuantity == null or product.stockQuantity <= 0}">კალათაში დამატება</button>
+                    </form>
+                </article>
+            </div>
+            <p class="empty" th:if="${products.isEmpty()}">პროდუქტები ვერ მოიძებნა.</p>
+        </div>
+    </section>
+    <nav class="pagination" th:if="${totalPages > 1}">
+        <a th:each="n : ${#numbers.sequence(1,totalPages)}"
+           th:href="@{/(page=${n},search=${search},categoryId=${categoryId})}" th:text="${n}"
+           th:classappend="${n == page ? ' selected' : ''}">
+</a>
+    </nav>
+</main>
+<link rel="stylesheet" th:href="@{/css/alta-ai.css}" href="/css/alta-ai.css">
+<script th:src="@{/js/alta-ai.js}" src="/js/alta-ai.js" defer></script>
+</body>
+</html>

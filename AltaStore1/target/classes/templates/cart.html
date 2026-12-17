@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ka" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>კალათა | AltaStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="logo" th:href="@{/}">ALTA<span>STORE</span>
+</a>
+    <nav>
+<a th:href="@{/}">მთავარი</a>
+<a th:href="@{/login}">შესვლა</a>
+</nav>
+</header>
+<main class="container cart-page">
+    <h1>შენი კალათა</h1>
+<p class="error" th:text="${error}">
+</p>
+<p class="success" th:text="${success}">
+</p>
+<p th:if="${balance != null}" th:text="'ბალანსი: $' + ${balance}">
+</p>
+<div th:each="entry : ${quantities}" th:if="${!#lists.contains(products.![productId], entry.key)}">
+<span>პროდუქტი აღარ არსებობს</span>
+<form method="post" th:action="@{/cart/delete/{id}(id=${entry.key})}">
+<button>წაშლა</button>
+</form>
+</div>
+    <div th:if="${products.isEmpty()}" class="empty">კალათა ცარიელია.</div>
+    <div th:each="product : ${products}" class="cart-row">
+        <div>
+            <h3 th:text="${product.productName}">
+</h3>
+<p class="error" th:if="${!product.isActive}">პროდუქტი მიუწვდომელია</p>
+            <div class="quantity-controls">
+                <form method="post" th:action="@{/cart/decrease/{id}(id=${product.productId})}">
+                    <button type="submit" aria-label="Decrease quantity">−</button>
+                </form>
+                <strong th:text="${quantities.get(product.productId)}"></strong>
+                <form method="post" th:action="@{/cart/add/{id}(id=${product.productId})}">
+                    <button type="submit" aria-label="Increase quantity">+</button>
+                </form>
+            </div>
+            <p class="muted" th:text="'მარაგი: ' + ${product.stockQuantity}">
+</p>
+            <p th:text="${'ჯამი: ' + (product.currentPrice * quantities.get(product.productId)) + ' USD'}">
+</p>
+            <p class="price" th:text="${#numbers.formatDecimal(product.currentPrice, 1, 2)} + ' USD'">
+</p>
+        </div>
+        <form method="post" th:action="@{/cart/delete/{id}(id=${product.productId})}">
+            <button class="remove-button" type="submit">წაშლა</button>
+        </form>
+    </div>
+    <div class="cart-total" th:if="${!products.isEmpty()}">
+        <strong>ჯამი:</strong>
+        <strong th:text="${#numbers.formatDecimal(total, 1, 2)} + ' USD'"></strong>
+    </div>
+    <form method="post" th:action="@{/checkout}">
+        <button class="primary-button" type="submit">ყიდვის გაგრძელება</button>
+    </form>
+</main>
+<link rel="stylesheet" th:href="@{/css/alta-ai.css}" href="/css/alta-ai.css">
+<script th:src="@{/js/alta-ai.js}" src="/js/alta-ai.js" defer></script>
+</body>
+</html>

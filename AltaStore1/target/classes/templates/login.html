@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ka" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>
+   შესვლა | AltaStore
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body class="auth-page">
+  <div class="auth-card">
+   <a class="logo" th:href="@{/}">
+    ALTA
+    <span>
+     STORE
+    </span>
+   </a>
+   <h1>
+    სისტემაში შესვლა
+   </h1>
+   <p class="success" th:if="${success}" th:text="${success}">
+   </p>
+   <p class="error" th:if="${error}" th:text="${error}">
+   </p>
+   <form method="post" th:action="@{/login}">
+    <label>
+     ელფოსტა
+    </label>
+    <input name="email" required="" type="email"/>
+    <label>
+     პაროლი
+    </label>
+    <input name="password" required="" type="password"/>
+    <button class="primary-button" type="submit">
+     შესვლა
+    </button>
+   </form>
+   <p>
+    არ გაქვს ანგარიში?
+    <a th:href="@{/register}">
+     რეგისტრაცია
+    </a>
+   </p>
+  </div>
+ <link rel="stylesheet" th:href="@{/css/alta-ai.css}" href="/css/alta-ai.css">
+<script th:src="@{/js/alta-ai.js}" src="/js/alta-ai.js" defer></script>
+</body>
+</html>

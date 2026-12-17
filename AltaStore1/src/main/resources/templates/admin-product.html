@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ka" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width, initial-scale=1" name="viewport"/>
+        <title>
+            პროდუქტი | AltaStore
+        </title>
+        <link rel="stylesheet" th:href="@{/css/style.css(v=20261129)}"/>
+    </head>
+    <body class="admin-body">
+        <main class="admin-editor">
+            <h1>
+                პროდუქტი
+            </h1>
+            <form enctype="multipart/form-data" method="post" th:action="@{/admin/products/save}" th:object="${product}">
+                    <input type="hidden" name="adminToken" th:value="${session.adminToken}">
+                <input th:field="*{productId}" type="hidden"/>
+                <label>
+                    სახელი
+                </label>
+                <input maxlength="150" required="" th:field="*{productName}"/>
+                <label>
+                    SKU
+                </label>
+                <input maxlength="60" required="" th:field="*{sku}"/>
+                <label>
+                    ფასი ($)
+                </label>
+                <input min="0" required="" step="0.01" th:field="*{currentPrice}" type="number"/>
+                <label>
+                    მარაგი
+                </label>
+                <input min="0" required="" th:field="*{stockQuantity}" type="number"/>
+                <label>
+                    აღწერა
+                </label>
+                <textarea maxlength="1500" th:field="*{description}"></textarea>
+                <label>
+                    კატეგორია
+                </label>
+                <p th:if="${categoryOptions.isEmpty()}" class="error">ჯერ დაამატე კატეგორია. <a th:href="@{/admin}">ადმინისტრირება</a>
+</p>
+                <select name="categoryId" required="">
+                    <option value="">
+                        აირჩიე
+                    </option>
+                    <option th:each="c : ${categoryOptions}" th:selected="${product.category != null and product.category.categoryId == c.id()}" th:text="${c.name()}" th:value="${c.id()}">
+                    </option>
+                </select>
+                <label>
+                    ბრენდი
+                </label>
+                <select name="brandId">
+                    <option value="">
+                        არცერთი
+                    </option>
+                    <option th:each="b:${brands}" th:selected="${product.brand != null and product.brand.brandId == b.brandId}" th:text="${b.brandName}" th:value="${b.brandId}">
+                    </option>
+                </select>
+                <label for="photo">
+                    პროდუქტის ფოტო (1 MB-მდე)
+                </label>
+                <input accept="image/jpeg,image/png" id="photo" name="photo" type="file"/>
+                <img alt="" class="admin-preview" onerror="this.style.display='none'" th:if="${product.productId != null}" th:src="@{/product-image/{id}(id=${product.productId})}"/>
+                <button type="submit" class="primary-button">
+                    შენახვა
+                </button>
+            </form>
+            <a class="admin-back" th:href="@{/admin}">
+                უკან
+            </a>
+        </main>
+    </body>
+</html>

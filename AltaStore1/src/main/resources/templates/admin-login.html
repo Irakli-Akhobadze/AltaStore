@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ka" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin login | AltaStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="admin-body">
+    <main class="admin-signin">
+        <a class="logo" th:href="@{/}">ALTA<span>ADMIN</span>
+</a>
+        <h1>ადმინისტრატორის შესვლა</h1>
+        <p class="error" th:if="${error}" th:text="${error}">
+</p>
+        <form method="post" th:action="@{/admin/login}">
+                    <input type="hidden" name="adminToken" th:value="${session.adminToken}">
+            <label for="username">მომხმარებელი</label>
+            <input id="username" name="username" required autocomplete="username">
+            <label for="password">პაროლი</label>
+            <input id="password" name="password" type="password" required autocomplete="current-password">
+            <button class="primary-button" type="submit">შესვლა</button>
+        </form>
+        <a th:href="@{/}">მაღაზიაში დაბრუნება</a>
+    </main>
+</body>
+</html>
